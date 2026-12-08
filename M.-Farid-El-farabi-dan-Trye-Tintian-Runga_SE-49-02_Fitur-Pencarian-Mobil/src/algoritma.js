@@ -16,11 +16,23 @@ function gabung(kiri, kanan) {
   const hasil = [];
   let i = 0, j = 0;
   while (i < kiri.length && j < kanan.length) {
-    if (kiri[i].key <= kanan[j].key) { hasil.push(kiri[i]); i++; }
-    else { hasil.push(kanan[j]); j++; }
+    if (kiri[i].key <= kanan[j].key) { 
+      hasil.push(kiri[i]); 
+      i++; 
+    }else { 
+      hasil.push(kanan[j]); 
+      j++; }
   }
-  while (i < kiri.length) { hasil.push(kiri[i]); i++; }
-  while (j < kanan.length) { hasil.push(kanan[j]); j++; }
+
+  while (i < kiri.length) {
+    hasil.push(kiri[i]); 
+    i++; 
+  }
+
+  while (j < kanan.length) { 
+    hasil.push(kanan[j]); 
+    j++; 
+  }
   return hasil;
 }
 
@@ -30,21 +42,33 @@ const LinearSearch = {
   nama: "Linear Search (iteratif)",
   cari(data, target) {
     let langkah = 0;
-    for (let i = 0; i < data.length; i++) {
+    for (let i = 0; i < data.length; i++) {         // memeriksa data satu persatu dari awal
       langkah++;                                   // hitung 1 perbandingan
-      if (data[i].key === target) return { indeks: i, langkah: langkah };
+
+      if (data[i].key === target) return { 
+        indeks: i, 
+        langkah: langkah 
+      };
     }
-    return { indeks: -1, langkah: langkah };       // tidak ketemu
+    return { 
+      indeks: -1, 
+      langkah: langkah 
+    };       // tidak ketemu
   }
 };
 
 // ---------- 3. Binary Search (REKURSIF) ----------
 // Data HARUS sudah urut. Tiap langkah membuang separuh data.
 function binaryRekursif(data, target, kiri, kanan, hitung) {
-  if (kiri > kanan) return -1;                     // basis: area pencarian habis
+  if (kiri > kanan) 
+    return -1;                     // basis: area pencarian habis
   const tengah = Math.floor((kiri + kanan) / 2);
   hitung.langkah++;                                // hitung 1 perbandingan
-  if (data[tengah].key === target) return tengah;  // basis: ketemu
+
+  if (data[tengah].key === target) {
+    return tengah;  // basis: ketemu
+  }
+
   if (target < data[tengah].key) {
     return binaryRekursif(data, target, kiri, tengah - 1, hitung);   // cari di kiri
   }
@@ -54,9 +78,13 @@ function binaryRekursif(data, target, kiri, kanan, hitung) {
 const BinarySearch = {
   nama: "Binary Search (rekursif)",
   cari(data, target) {
-    const hitung = { langkah: 0 };
+    const hitung = { 
+      langkah: 0 
+    };
     const indeks = binaryRekursif(data, target, 0, data.length - 1, hitung);
-    return { indeks: indeks, langkah: hitung.langkah };
+    return { 
+      indeks: indeks, 
+      langkah: hitung.langkah };
   }
 };
 
@@ -64,5 +92,9 @@ const BinarySearch = {
 // Kedua algoritma punya "kontrak" yang sama: cari(data, target) -> { indeks, langkah }.
 // Kode pemanggil cukup memilih objek, tanpa peduli algoritma di dalamnya.
 function pilihAlgoritma(nama) {
-  return nama === "binary" ? BinarySearch : LinearSearch;
+  if (nama == "binary"){
+    return BinarySearch;
+  } else {
+    return LinearSearch
+  }
 }
