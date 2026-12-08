@@ -46,6 +46,10 @@ html {
 body {
   margin: 0;
   background: var(--bg);
+  background-image: url("images/mobil.jpg");
+  background-size: 50% auto;
+  background-position: center;
+  background-repeat: no-repeat;
   color: var(--ink);
   font:
     16px/1.6 system-ui,
@@ -53,6 +57,7 @@ body {
     "Segoe UI",
     sans-serif;
 }
+
 main {
   max-width: 980px;
   margin: 0 auto;
@@ -199,3 +204,44 @@ ul {
   padding-left: 1.2em;
   margin: 0.4em 0;
 }
+
+/* NAVBAR */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px 7%;
+  background: #111c19;
+}
+
+.brand {
+  color: #ffffff;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-decoration: none;
+}
+
+.brand span,
+.hero h1 span {
+  color: #a5c9a8;
+}
+
+.navbar nav {
+  display: flex;
+  gap: 35px;
+}
+
+.navbar nav a {
+  color: #d4ded7;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.navbar nav a:hover {
+  color: #a5c9a8;
+}
+
