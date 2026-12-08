@@ -1,40 +1,41 @@
 :root {
-  --bg: #f4f1ea;
-  --card: #fffdf8;
-  --ink: #2b2f36;
-  --mute: #6b7280;
-  --line: #e2ddd0;
-  --a: #c2693a;
-  --b: #2f7f79;
-  --btn: #2f7f79;
-  --btnt: #fff;
+  --bg: #f2f4f3;
+  --card: #ffffff;
+  --ink: #252d2a;
+  --mute: #78817d;
+  --line: #e1e6e3;
+  --a: #bd755f;
+  --b: #477b65;
+  --btn: #244d3c;
+  --btnt: #ffffff;
   box-sizing: border-box;
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
+
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #1d2127;
-    --card: #262b33;
-    --ink: #e6e3da;
-    --mute: #9aa1ac;
-    --line: #38404a;
-    --a: #e08d5c;
-    --b: #5fb8b0;
-    --btn: #5fb8b0;
-    --btnt: #16201f;
+    --bg: #191f1c;
+    --card: #252e29;
+    --ink: #edf1ee;
+    --mute: #a3ada7;
+    --line: #39463f;
+    --a: #df947b;
+    --b: #80b49a;
+    --btn: #477b65;
+    --btnt: #ffffff;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #1d2127;
-  --card: #262b33;
-  --ink: #e6e3da;
-  --mute: #9aa1ac;
-  --line: #38404a;
-  --a: #e08d5c;
-  --b: #5fb8b0;
-  --btn: #5fb8b0;
-  --btnt: #16201f;
+  --bg: #191f1c;
+  --card: #252e29;
+  --ink: #edf1ee;
+  --mute: #a3ada7;
+  --line: #39463f;
+  --a: #df947b;
+  --b: #80b49a;
+  --btn: #477b65;
+  --btnt: #ffffff;
 }
 * {
   box-sizing: border-box;
@@ -72,9 +73,10 @@ h2 {
 .card {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 18px;
-  margin-bottom: 18px;
+  border-radius: 16px;
+  padding: 22px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 15px rgba(30, 50, 40, 0.04);
 }
 .row {
   display: flex;
@@ -105,13 +107,17 @@ input[type="text"] {
 }
 button {
   font: inherit;
-  padding: 10px 16px;
-  border-radius: 9px;
+  padding: 10px 18px;
+  border-radius: 10px;
   border: 0;
   background: var(--btn);
   color: var(--btnt);
   cursor: pointer;
   font-weight: 600;
+  transition: 0.2s ease;
+}
+button:hover {
+  filter: brightness(1.15);
 }
 button.ghost {
   background: transparent;
