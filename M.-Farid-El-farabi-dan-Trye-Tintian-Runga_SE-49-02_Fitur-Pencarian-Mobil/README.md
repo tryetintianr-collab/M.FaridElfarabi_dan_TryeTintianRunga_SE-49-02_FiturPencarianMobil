@@ -1,7 +1,7 @@
 # Pencarian Mobil Bekas: Linear Search vs Binary Search
 
 Aplikasi web (HTML + JavaScript murni, tanpa library) untuk fitur pencarian mobil berdasarkan nama pada aplikasi showroom mobil bekas online.
-Dataset emnggunakan [Vehicle Dataset from CarDekho](https://www.kaggle.com/datasets/nehalbirla/vehicle-dataset-from-cardekho) Dengan kolom yang digunakan terdapat pada bagian `name`, `fuel`, `transmission`).
+Dataset menggunakan [Vehicle Dataset from CarDekho](https://www.kaggle.com/datasets/nehalbirla/vehicle-dataset-from-cardekho) Dengan kolom yang digunakan terdapat pada bagian `name`, `fuel`, `transmission`).
 
 **Anggota kelompok:** M. Farid El-farabi dan Trye Tintian Runga (SE-49-02)
 
