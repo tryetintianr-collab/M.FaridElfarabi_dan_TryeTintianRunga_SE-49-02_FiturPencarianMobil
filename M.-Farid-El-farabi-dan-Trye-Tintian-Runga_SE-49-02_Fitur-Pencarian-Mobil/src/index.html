@@ -1,119 +1,97 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="id">
-  <head>
-    <meta charset="utf-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1, viewport-fit=cover"
-    />
-    <title>Pencarian Mobil Bekas – Linear vs Binary Search</title>
-    <link rel="stylesheet" href="style.css" />
-  </head>
-  <body>
-    <main>
-      <h1>🚗 Pencarian Mobil Bekas</h1>
-      <p class="sub">
-        Linear Search (iteratif) vs Binary Search (rekursif) pada Vehicle
-        Dataset CarDekho
-      </p>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pencarian Mobil Bekas – Linear vs Binary Search</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>🚗 Pencarian Mobil Bekas</h1>
+  <p class="sub">Linear Search (iteratif) vs Binary Search (rekursif) pada Vehicle Dataset CarDekho</p>
 
-      <section class="card">
-        <h2>1. Data</h2>
-        <div class="row">
-          <label
-            >Ukuran data (n)<select id="n">
-              <option>100</option>
-              <option>500</option>
-              <option selected>1000</option>
-              <option>5000</option>
-              <option>10000</option>
-              <option>50000</option>
-              <option>100000</option>
-            </select></label
-          >
-          <button id="load">Siapkan data</button>
-        </div>
-        <p class="note" id="dinfo"></p>
-      </section>
+  <!-- ===== Data ===== -->
+  <section class="card">
+    <h2>1. Siapkan data</h2>
+    <div class="row">
+      <label class="field">Ukuran data (n)
+        <select id="n">
+          <option value="100">100</option>
+          <option value="500">500</option>
+          <option value="1000" selected>1.000</option>
+          <option value="5000">5.000</option>
+          <option value="10000">10.000</option>
+          <option value="50000">50.000</option>
+          <option value="100000">100.000</option>
+        </select>
+      </label>
+      <button id="load">Siapkan data</button>
+    </div>
+    <p class="note" id="dinfo" style="margin:12px 0 0"></p>
+  </section>
 
-      <section class="card">
-        <h2>2. Cari mobil berdasarkan name</h2>
-        <div class="row">
-          <label
-            >Nama mobil<input
-              type="text"
-              id="q"
-              placeholder="mis. Maruti Swift Dzire VDI"
-          /></label>
-          <label
-            >Algoritma<select id="algo">
-              <option value="linear">Linear Search (iteratif)</option>
-              <option value="binary">Binary Search (rekursif)</option>
-            </select></label
-          >
-          <button id="go">Cari</button
-          ><button class="ghost" id="rand">Ambil nama acak</button>
-        </div>
-        <div id="res"></div>
-      </section>
+  <!-- ===== Cari ===== -->
+  <section class="card">
+    <h2>2. Cari mobil berdasarkan name</h2>
+    <div class="row">
+      <label class="field">Algoritma
+        <select id="algo">
+          <option value="linear">Linear Search (iteratif)</option>
+          <option value="binary">Binary Search (rekursif)</option>
+        </select>
+      </label>
+      <label class="field">Nama mobil
+        <input type="text" id="q" placeholder="mis. maruti swift dzire vdi">
+      </label>
+      <button id="go">Cari</button>
+      <button id="rand" class="ghost">Ambil nama acak</button>
+    </div>
+    <div id="res"></div>
+  </section>
 
-      <section class="card">
-        <h2>3. Pengujian running time</h2>
-        <p class="note">
-          Waktu hanya mengukur proses pencarian (rata-rata dari banyak
-          pengulangan), tidak termasuk pemuatan data atau tampilan. Waktu
-          sorting untuk Binary Search dicatat terpisah.
-        </p>
-        <div class="row">
-          <button id="bench">Jalankan benchmark (n = 100 … 100.000)</button
-          ><span class="note" id="prog"></span>
+  <!-- ===== Benchmark ===== -->
+  <section class="card">
+    <h2>3. Pengujian running time</h2>
+    <p class="note">Waktu hanya mengukur proses pencarian (rata-rata dari banyak pengulangan), tidak termasuk pemuatan data atau tampilan. Waktu sorting untuk Binary Search dicatat terpisah.</p>
+    <div class="row">
+      <div class="field" role="radiogroup" aria-label="Kasus yang diukur">Kasus yang diukur
+        <div class="seg" id="kasus">
+          <label><input type="radio" name="kasus" value="best"><span>Best case</span></label>
+          <label><input type="radio" name="kasus" value="avg"><span>Average case</span></label>
+          <label><input type="radio" name="kasus" value="worst" checked><span>Worst case</span></label>
         </div>
-        <div class="scroll" style="margin-top: 14px">
-          <svg
-            id="chart"
-            viewBox="0 0 760 340"
-            width="100%"
-            role="img"
-            aria-label="Grafik running time"
-          ></svg>
-        </div>
-        <div class="legend" id="legend"></div>
-        <div class="scroll" id="tbl" style="margin-top: 14px"></div>
-      </section>
+      </div>
+      <button id="bench">Jalankan benchmark</button>
+    </div>
+    <p class="note" style="margin:12px 0 0">Algoritma mengikuti pilihan di bagian 2: <b id="algoAktif"></b></p>
+    <div class="hint" id="kasusInfo"></div>
+    <p class="note" id="prog" style="margin:12px 0 0">Pilih kasus, lalu jalankan benchmark. Ukuran data: 100, 500, 1.000, 5.000, 10.000, 50.000, 100.000.</p>
+    <progress id="bar" value="0" max="7" hidden></progress>
 
-      <section class="card">
-        <h2>4. Analisis &amp; ADR</h2>
-        <div id="analysis">
-          <p class="note">
-            Jalankan benchmark untuk melihat analisis dari data hasil ukur.
-          </p>
-        </div>
-        <ul>
-          <li>
-            <b>Linear Search:</b> best Ω(1), average &amp; worst O(n). Tidak
-            butuh data terurut.
-          </li>
-          <li>
-            <b>Binary Search:</b> best Ω(1), average &amp; worst O(log n). Wajib
-            data terurut; Merge Sort O(n log n) dibayar di depan.
-          </li>
-          <li>
-            <b>Keputusan (ADR):</b> pakai Linear Search bila data kecil atau
-            dicari hanya sekali/beberapa kali. Pakai Binary Search bila data
-            besar dan dicari berulang kali, karena biaya sorting terbagi ke
-            banyak pencarian.
-          </li>
-          <li>
-            <b>Skenario uji:</b> best = target di posisi pertama (Linear) atau
-            posisi tengah (Binary); average = target acak yang ada di data;
-            worst = target tidak ada di data.
-          </li>
-        </ul>
-      </section>
-    </main>
+    <div id="hasilBench" hidden>
+      <div class="chartbox"><svg id="chart" viewBox="0 0 760 340" role="img" aria-label="Grafik waktu pencarian"></svg></div>
+      <div id="legend"></div>
+      <div class="tblbox" id="tbl"></div>
+    </div>
+  </section>
 
-    <script src="data.js"></script>
-    <script src="algoritma.js"></script>
-    <script src="app.js"></script>
-  </body>
+  <!-- ===== Analisis & ADR ===== -->
+  <section class="card">
+    <h2>4. Analisis &amp; ADR</h2>
+    <div id="analysis">
+      <p class="note">Jalankan benchmark untuk melihat analisis dari data hasil ukur.</p>
+    </div>
+    <ul>
+      <li><b>Linear Search:</b> best Ω(1), average &amp; worst O(n). Tidak butuh data terurut.</li>
+      <li><b>Binary Search:</b> best Ω(1), average &amp; worst O(log n). Wajib data terurut; Merge Sort O(n log n) di masukkan di depan.</li>
+      <li><b>Keputusan (ADR):</b> pakai Linear Search bila data kecil atau dicari hanya sekali/beberapa kali. Pakai Binary Search bila data besar dan dicari berulang kali, karena biaya sorting terbagi ke banyak pencarian.</li>
+      <li><b>Skenario uji:</b> best = target di posisi pertama (Linear) atau posisi tengah (Binary); average = target acak yang ada di data; worst = target tidak ada di data.</li>
+    </ul>
+  </section>
+</main>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
 </html>
