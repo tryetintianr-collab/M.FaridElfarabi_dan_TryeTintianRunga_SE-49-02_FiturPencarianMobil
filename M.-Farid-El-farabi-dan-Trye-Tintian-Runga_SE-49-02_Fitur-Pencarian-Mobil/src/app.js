@@ -2,7 +2,7 @@
 // APLIKASI: menyiapkan data, menjalankan pencarian, benchmark
 // ==========================================================
 const $ = id => document.getElementById(id);
-const UKURAN = [100, 1000, 10000, 50000, 100000];
+const UKURAN = [100, 1000, 5000, 10000, 50000, 100000];
 const TIDAK_ADA = "~tidak ada~";     // target yang pasti tidak ada (untuk worst case)
 
 let dataAcak = [];                   // data tanpa urutan  -> untuk Linear Search
