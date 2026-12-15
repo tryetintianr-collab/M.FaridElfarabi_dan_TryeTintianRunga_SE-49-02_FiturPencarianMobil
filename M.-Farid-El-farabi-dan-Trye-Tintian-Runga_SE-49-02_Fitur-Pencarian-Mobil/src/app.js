@@ -21,9 +21,9 @@ function buatRng(seed) {
 // n >  jumlah data asli -> pakai semua data lalu duplikasi acak (bootstrap)
 function ambilData(n) {
   const rng = buatRng(42);
-  
+
   const asli = DATA_MOBIL.map(function (baris) {
-   return {
+    return {
       name: baris[0],
       key: String(baris[0]).toLowerCase(),
       fuel: baris[1],
@@ -33,16 +33,16 @@ function ambilData(n) {
 
   for (let i = asli.length - 1; i > 0; i--) {          // acak urutan (Fisher-Yates)
     const j = Math.floor(rng() * (i + 1));
-    const tmp = asli[i]; 
-    asli[i] = asli[j]; 
+    const tmp = asli[i];
+    asli[i] = asli[j];
     asli[j] = tmp;
   }
 
   if (n <= asli.length) return asli.slice(0, n);
- 
+
   const hasil = asli.slice();
- 
-   while (hasil.length < n) {
+
+  while (hasil.length < n) {
     hasil.push(asli[Math.floor(rng() * asli.length)]);
   }
 
@@ -55,7 +55,7 @@ function siapkanData() {
   const mulai = performance.now();
   dataUrut = mergeSort(dataAcak);                      // sorting dihitung terpisah
   const waktuSort = performance.now() - mulai;
-  
+
   $("dinfo").textContent =
     "Dataset CarDekho: " + DATA_MOBIL.length.toLocaleString("id") +
     " baris asli → dipakai n = " + n.toLocaleString("id") +
@@ -78,7 +78,7 @@ function esc(s) {
 function cariMobil() {
   const namaAlgoritma = $("algo").value;
 
-const algoritma = pilihAlgoritma(namaAlgoritma);
+  const algoritma = pilihAlgoritma(namaAlgoritma);
 
   const data = namaAlgoritma === "binary" ? dataUrut : dataAcak;
   const target = $("q").value.trim().toLowerCase();
@@ -136,8 +136,8 @@ function rataRataWaktu(algoritma, data, daftarTarget, ulangan) {
 function buatSkenario(acak, urut) {
   const rng = buatRng(7);
   const targetAcak = [];
-  
- for (let i = 0; i < 20; i++) {
+
+  for (let i = 0; i < 20; i++) {
     targetAcak.push(acak[Math.floor(rng() * acak.length)].key);
   }
 
@@ -193,14 +193,14 @@ async function jalankanBenchmark() {
         : 20000;
 
       for (const jenis of ["best", "avg", "worst"]) {
-       rataRataWaktu(
+        rataRataWaktu(
           algoritma,
           data,
           skenario[nama][jenis],
           200
         );
 
-         hasil[n][nama][jenis] = rataRataWaktu(
+        hasil[n][nama][jenis] = rataRataWaktu(
           algoritma,
           data,
           skenario[nama][jenis],
@@ -210,7 +210,7 @@ async function jalankanBenchmark() {
     }
     await tunggu();
   }
- $("prog").textContent = "Selesai.";
+  $("prog").textContent = "Selesai.";
 
   $("bench").disabled = false;
   $("load").disabled = false;
@@ -234,15 +234,10 @@ const SERI = [
 
 let hasilTerakhir = null;   // simpan hasil benchmark supaya grafik bisa digambar ulang
 
-function kasusDipilih() {
-  return document.querySelector('input[name="kasus"]:checked').value;
-}
-
 function gambarGrafik(hasil) {
-  // hanya ambil seri sesuai algoritma (bagian 2) dan kasus (bagian 3)
+  // ambil 3 garis (best, average, worst) sesuai algoritma yang dipilih di bagian 2
   const algoDipilih = $("algo").value;
-  const kasus = kasusDipilih();
-  const seri = SERI.filter(s => s[1] === algoDipilih && s[2] === kasus);
+  const seri = SERI.filter(s => s[1] === algoDipilih);
 
   const W = 760, H = 340, L = 58, R = 14, T = 14, B = 44;
 
@@ -340,7 +335,7 @@ function gambarGrafik(hasil) {
   ).join("");
 };
 
-// Membuat tabel hasil benchmark
+// Membuat tabel hasil benchmark (tetap menampilkan Linear dan Binary, semua kasus)
 function isiTabel(hasil) {
   const format = v =>
     v < 10
@@ -447,20 +442,15 @@ $("rand").onclick = () => {
 
 $("bench").onclick = jalankanBenchmark;
 
-const NAMA_KASUS = { best: "Best case", avg: "Average case", worst: "Worst case" };
-
 function perbaruiPilihan() {
-  $("algoAktif").textContent = pilihAlgoritma($("algo").value).nama;
+  const nama = pilihAlgoritma($("algo").value).nama;
+  $("algoAktif").textContent = nama;
   $("kasusInfo").textContent =
-    "Grafik menampilkan: " + pilihAlgoritma($("algo").value).nama +
-    " – " + NAMA_KASUS[kasusDipilih()];
+    "Grafik menampilkan: " + nama + " – Best case, Average case, dan Worst case";
   if (hasilTerakhir) gambarGrafik(hasilTerakhir);
 }
 
 $("algo").onchange = perbaruiPilihan;
-document.querySelectorAll('input[name="kasus"]').forEach(r => {
-  r.onchange = perbaruiPilihan;
-});
 perbaruiPilihan();
 
 siapkanData();
