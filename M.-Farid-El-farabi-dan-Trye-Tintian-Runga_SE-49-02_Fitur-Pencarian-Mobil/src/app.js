@@ -216,6 +216,7 @@ async function jalankanBenchmark() {
   $("load").disabled = false;
   $("algo").disabled = false;
 
+  hasilTerakhir = hasil;
   gambarGrafik(hasil);
   isiTabel(hasil);
   isiAnalisis(hasil);
@@ -231,7 +232,18 @@ const SERI = [
   ["Binary worst", "binary", "worst", "--b", ""]
 ];
 
+let hasilTerakhir = null;   // simpan hasil benchmark supaya grafik bisa digambar ulang
+
+function kasusDipilih() {
+  return document.querySelector('input[name="kasus"]:checked').value;
+}
+
 function gambarGrafik(hasil) {
+  // hanya ambil seri sesuai algoritma (bagian 2) dan kasus (bagian 3)
+  const algoDipilih = $("algo").value;
+  const kasus = kasusDipilih();
+  const seri = SERI.filter(s => s[1] === algoDipilih && s[2] === kasus);
+
   const W = 760, H = 340, L = 58, R = 14, T = 14, B = 44;
 
   const pw = W - L - R;
@@ -240,7 +252,7 @@ function gambarGrafik(hasil) {
   const nilai = [];
 
   UKURAN.forEach(n => {
-    SERI.forEach(s => {
+    seri.forEach(s => {
       nilai.push(Math.max(hasil[n][s[1]][s[2]], 0.001));
     });
   });
@@ -251,7 +263,7 @@ function gambarGrafik(hasil) {
   const lx = Math.log10(UKURAN[0]);
   const hx = Math.log10(UKURAN[UKURAN.length - 1]);
 
- const X = n =>
+  const X = n =>
     L + (Math.log10(n) - lx) / (hx - lx) * pw;
 
   const Y = v =>
@@ -261,7 +273,7 @@ function gambarGrafik(hasil) {
 
   let g = "";
 
-   for (let e = lo; e <= hi; e++) {
+  for (let e = lo; e <= hi; e++) {
     const y = Y(Math.pow(10, e));
 
     g +=
@@ -278,7 +290,7 @@ function gambarGrafik(hasil) {
       '</text>';
   }
 
-   UKURAN.forEach(n => {
+  UKURAN.forEach(n => {
     g +=
       '<text x="' + X(n) +
       '" y="' + (H - B + 16) +
@@ -296,13 +308,12 @@ function gambarGrafik(hasil) {
     ') rotate(-90)" text-anchor="middle">' +
     'Waktu per pencarian, µs (skala log)</text>';
 
-  SERI.forEach(s => {
+  seri.forEach(s => {
     const titik = UKURAN.map(n =>
       X(n) + "," + Y(hasil[n][s[1]][s[2]])
     ).join(" ");
 
-
-   g +=
+    g +=
       '<polyline fill="none" stroke="var(' + s[3] +
       ')" stroke-width="2.5" stroke-dasharray="' +
       s[4] + '" points="' + titik + '"/>';
@@ -314,9 +325,10 @@ function gambarGrafik(hasil) {
         '" r="3" fill="var(' + s[3] + ')"/>';
     });
   });
- $("chart").innerHTML = g;
 
-  $("legend").innerHTML = SERI.map(s =>
+  $("chart").innerHTML = g;
+
+  $("legend").innerHTML = seri.map(s =>
     '<span><i style="border-color:var(' + s[3] +
     ');border-top-style:' +
     (s[4] === ""
@@ -326,7 +338,7 @@ function gambarGrafik(hasil) {
         : "dotted") +
     '"></i>' + s[0] + '</span>'
   ).join("");
-}
+};
 
 // Membuat tabel hasil benchmark
 function isiTabel(hasil) {
@@ -434,5 +446,21 @@ $("rand").onclick = () => {
 };
 
 $("bench").onclick = jalankanBenchmark;
+
+const NAMA_KASUS = { best: "Best case", avg: "Average case", worst: "Worst case" };
+
+function perbaruiPilihan() {
+  $("algoAktif").textContent = pilihAlgoritma($("algo").value).nama;
+  $("kasusInfo").textContent =
+    "Grafik menampilkan: " + pilihAlgoritma($("algo").value).nama +
+    " – " + NAMA_KASUS[kasusDipilih()];
+  if (hasilTerakhir) gambarGrafik(hasilTerakhir);
+}
+
+$("algo").onchange = perbaruiPilihan;
+document.querySelectorAll('input[name="kasus"]').forEach(r => {
+  r.onchange = perbaruiPilihan;
+});
+perbaruiPilihan();
 
 siapkanData();
