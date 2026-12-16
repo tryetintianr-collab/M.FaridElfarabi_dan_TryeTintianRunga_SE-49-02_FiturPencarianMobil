@@ -49,8 +49,15 @@ function ambilData(n) {
   return hasil;
 }
 
+// Ukuran yang diuji mengikuti pilihan di bagian 1
+function ukuranDipilih() {
+  return $("n").value === "all" ? UKURAN : [Number($("n").value)];
+}
+
 function siapkanData() {
-  const n = Number($("n").value);
+  // "Semua n": pencarian di bagian 2 memakai data terbesar
+  const daftar = ukuranDipilih();
+  const n = daftar[daftar.length - 1];
   dataAcak = ambilData(n);
   const mulai = performance.now();
   dataUrut = mergeSort(dataAcak);                      // sorting dihitung terpisah
@@ -160,10 +167,11 @@ async function jalankanBenchmark() {
   $("bench").disabled = true;
   $("load").disabled = true;
   $("algo").disabled = true;
+  $("n").disabled = true;
 
   const hasil = {};
 
-  for (const n of UKURAN) {
+  for (const n of ukuranDipilih()) {
     $("prog").textContent =
       "Mengukur n = " + n.toLocaleString("id") + " …";
 
@@ -215,6 +223,7 @@ async function jalankanBenchmark() {
   $("bench").disabled = false;
   $("load").disabled = false;
   $("algo").disabled = false;
+  $("n").disabled = false;
 
   hasilTerakhir = hasil;
   gambarGrafik(hasil);
@@ -244,9 +253,11 @@ function gambarGrafik(hasil) {
   const pw = W - L - R;
   const ph = H - T - B;
 
+  const ukuran = Object.keys(hasil).map(Number);   // hanya n yang diukur
+  const satu = ukuran.length === 1;
   const nilai = [];
 
-  UKURAN.forEach(n => {
+  ukuran.forEach(n => {
     seri.forEach(s => {
       nilai.push(Math.max(hasil[n][s[1]][s[2]], 0.001));
     });
@@ -255,11 +266,13 @@ function gambarGrafik(hasil) {
   const lo = Math.floor(Math.log10(Math.min(...nilai)));
   const hi = Math.ceil(Math.log10(Math.max(...nilai)));
 
-  const lx = Math.log10(UKURAN[0]);
-  const hx = Math.log10(UKURAN[UKURAN.length - 1]);
+  const lx = Math.log10(ukuran[0]);
+  const hx = Math.log10(ukuran[ukuran.length - 1]);
 
   const X = n =>
-    L + (Math.log10(n) - lx) / (hx - lx) * pw;
+    satu
+      ? L + pw / 2                                   // satu n: taruh di tengah
+      : L + (Math.log10(n) - lx) / (hx - lx) * pw;
 
   const Y = v =>
     T + ph -
@@ -285,7 +298,7 @@ function gambarGrafik(hasil) {
       '</text>';
   }
 
-  UKURAN.forEach(n => {
+  ukuran.forEach(n => {
     g +=
       '<text x="' + X(n) +
       '" y="' + (H - B + 16) +
@@ -304,16 +317,21 @@ function gambarGrafik(hasil) {
     'Waktu per pencarian, µs (skala log)</text>';
 
   seri.forEach(s => {
-    const titik = UKURAN.map(n =>
-      X(n) + "," + Y(hasil[n][s[1]][s[2]])
-    ).join(" ");
+    // satu n: gambar garis pendek mendatar supaya best/average/worst bisa dibedakan
+    const titik = satu
+      ? [-60, 60].map(d =>
+          (X(ukuran[0]) + d) + "," + Y(hasil[ukuran[0]][s[1]][s[2]])
+        ).join(" ")
+      : ukuran.map(n =>
+          X(n) + "," + Y(hasil[n][s[1]][s[2]])
+        ).join(" ");
 
     g +=
       '<polyline fill="none" stroke="var(' + s[3] +
       ')" stroke-width="2.5" stroke-dasharray="' +
       s[4] + '" points="' + titik + '"/>';
 
-    UKURAN.forEach(n => {
+    ukuran.forEach(n => {
       g +=
         '<circle cx="' + X(n) +
         '" cy="' + Y(hasil[n][s[1]][s[2]]) +
@@ -349,7 +367,7 @@ function isiTabel(hasil) {
     SERI.map(s => '<th>' + s[0] + ' (µs)</th>').join("") +
     '<th>Merge Sort (ms)</th></tr>';
 
-  UKURAN.forEach(n => {
+  Object.keys(hasil).map(Number).forEach(n => {
     h +=
       '<tr><td>' + n.toLocaleString("id") + '</td>' +
 
@@ -365,8 +383,9 @@ function isiTabel(hasil) {
 
 // Membuat analisis hasil benchmark
 function isiAnalisis(hasil) {
-  const awal = UKURAN[0];
-  const akhir = UKURAN[UKURAN.length - 1];
+  const ukuran = Object.keys(hasil).map(Number);
+  const awal = ukuran[0];
+  const akhir = ukuran[ukuran.length - 1];
 
   const linearWorst = hasil[akhir].linear.worst;
   const binaryWorst = hasil[akhir].binary.worst;
@@ -388,13 +407,15 @@ function isiAnalisis(hasil) {
   $("analysis").innerHTML =
     '<ul>' +
 
-    '<li>Saat n naik ' +
+    (ukuran.length === 1
+      ? '<li>Hanya satu ukuran yang diuji. Pilih <b>Semua n</b> untuk melihat pertumbuhan waktu terhadap n.</li>'
+      : '<li>Saat n naik ' +
     naikN.toLocaleString("id") +
     '×, waktu Linear worst naik sekitar <b>' +
     naikLinear.toFixed(0) +
     '×</b> (mendekati linear, sesuai O(n)), sedangkan Binary worst naik <b>' +
     naikBinary.toFixed(1) +
-    '×</b> (sesuai O(log n)).</li>' +
+    '×</b> (sesuai O(log n)).</li>') +
 
     '<li>Pada n = ' +
     akhir.toLocaleString("id") +
@@ -420,7 +441,9 @@ function isiAnalisis(hasil) {
 
     ' Jika hanya mencari sekali, Linear Search lebih murah secara total.</li>' +
 
-    '<li>Pada n kecil (100) selisih nyaris tak terasa, jadi kesederhanaan Linear Search sudah cukup.</li>' +
+    (awal === 100
+      ? '<li>Pada n kecil (100) selisih nyaris tak terasa, jadi kesederhanaan Linear Search sudah cukup.</li>'
+      : '') +
 
     '</ul>';
 }
