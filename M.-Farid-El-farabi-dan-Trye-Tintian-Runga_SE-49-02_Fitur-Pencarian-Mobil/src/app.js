@@ -350,6 +350,24 @@ function gambarGrafik(idSvg, idLegend, hasil, seri) {
         : "dotted") +
     '"></i>' + s[0] + '</span>'
   ).join("");
+
+  // TAMBAHAN: keterangan warna dan jenis garis di bawah grafik
+  const warna = [];
+
+  if (seri.some(s => s[1] === "linear")) {
+    warna.push('<b style="color:var(--a)">Oranye</b> = Linear Search');
+  }
+  if (seri.some(s => s[1] === "binary")) {
+    warna.push('<b style="color:var(--b)">Biru</b> = Binary Search');
+  }
+
+  $(idLegend).innerHTML +=
+    '<p class="note" style="flex-basis:100%;width:100%">' +
+      'Keterangan: ' + warna.join(", ") + '.<br>' +
+      'Garis putus-putus (- - -) = Best case, ' +
+      'garis titik-titik (· · ·) = Average case, ' +
+      'garis penuh (───) = Worst case.' +
+    '</p>';
 }
 
 // Mengatur grafik mana yang tampil, sesuai mode dan algoritma yang dipilih
