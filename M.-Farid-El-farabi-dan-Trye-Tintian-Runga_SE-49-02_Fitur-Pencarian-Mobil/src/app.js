@@ -7,6 +7,7 @@ const TIDAK_ADA = "~tidak ada~";     // target yang pasti tidak ada (untuk worst
 
 let dataAcak = [];                   // data tanpa urutan  -> untuk Linear Search
 let dataUrut = [];                   // data urut by name  -> untuk Binary Search
+let hasilTerakhir = null;            // simpan hasil benchmark supaya grafik bisa digambar ulang
 
 // Pengacak sederhana dengan seed tetap, supaya hasil uji bisa diulang
 function buatRng(seed) {
@@ -91,10 +92,10 @@ function cariMobil() {
   const target = $("q").value.trim().toLowerCase();
 
   const mulai = performance.now();
-  const hasil = algoritma.cari(data, target);
+  const [indeks, langkah] = algoritma.cari(data, target);   // hasil berupa array [indeks, langkah]
   const waktu = performance.now() - mulai;
 
-  const mobil = hasil.indeks >= 0 ? data[hasil.indeks] : null;
+  const mobil = indeks >= 0 ? data[indeks] : null;
 
   $("res").innerHTML =
     '<div class="stats">' +
@@ -103,7 +104,7 @@ function cariMobil() {
       '</b><span>Status</span></div>' +
 
       '<div class="stat"><b>' +
-        hasil.langkah.toLocaleString("id") +
+        langkah.toLocaleString("id") +
       '</b><span>Jumlah perbandingan</span></div>' +
 
       '<div class="stat"><b>' +
@@ -111,7 +112,7 @@ function cariMobil() {
         ' µs</b><span>Waktu pencarian</span></div>' +
 
       '<div class="stat"><b>' +
-        (mobil ? hasil.indeks : "-") +
+        (mobil ? indeks : "-") +
       '</b><span>Indeks</span></div>' +
     '</div>' +
 
@@ -164,14 +165,16 @@ function buatSkenario(acak, urut) {
 }
 
 async function jalankanBenchmark() {
-  $("bench").disabled = true;
-  $("load").disabled = true;
-  $("algo").disabled = true;
-  $("n").disabled = true;
+  const mode = $("mode").value;
+  const nPilihan = ukuranDipilih();                       // n sesuai bagian 1
+  const daftarN = mode === "semua" ? UKURAN : nPilihan;   // mode semua: ukur semua n
+
+  const kontrol = ["bench", "load", "algo", "n", "mode"];
+  kontrol.forEach(id => { $(id).disabled = true; });
 
   const hasil = {};
 
-  for (const n of ukuranDipilih()) {
+  for (const n of daftarN) {
     $("prog").textContent =
       "Mengukur n = " + n.toLocaleString("id") + " …";
 
@@ -220,13 +223,14 @@ async function jalankanBenchmark() {
   }
   $("prog").textContent = "Selesai.";
 
-  $("bench").disabled = false;
-  $("load").disabled = false;
-  $("algo").disabled = false;
-  $("n").disabled = false;
+  kontrol.forEach(id => { $(id).disabled = false; });
 
-  hasilTerakhir = hasil;
-  gambarGrafik(hasil);
+  // hasil khusus untuk n yang dipilih di bagian 1
+  const pilihan = {};
+  nPilihan.forEach(n => { pilihan[n] = hasil[n]; });
+
+  hasilTerakhir = { mode: mode, semua: hasil, pilihan: pilihan };
+  tampilkanGrafik();
   isiTabel(hasil);
   isiAnalisis(hasil);
 }
@@ -241,19 +245,14 @@ const SERI = [
   ["Binary worst", "binary", "worst", "--b", ""]
 ];
 
-let hasilTerakhir = null;   // simpan hasil benchmark supaya grafik bisa digambar ulang
-
-function gambarGrafik(hasil) {
-  // ambil 3 garis (best, average, worst) sesuai algoritma yang dipilih di bagian 2
-  const algoDipilih = $("algo").value;
-  const seri = SERI.filter(s => s[1] === algoDipilih);
-
+// Menggambar satu grafik ke elemen SVG & legenda yang ditentukan
+function gambarGrafik(idSvg, idLegend, hasil, seri) {
   const W = 760, H = 340, L = 58, R = 14, T = 14, B = 44;
 
   const pw = W - L - R;
   const ph = H - T - B;
 
-  const ukuran = Object.keys(hasil).map(Number);   // hanya n yang diukur
+  const ukuran = Object.keys(hasil).map(Number);
   const satu = ukuran.length === 1;
   const nilai = [];
 
@@ -339,9 +338,9 @@ function gambarGrafik(hasil) {
     });
   });
 
-  $("chart").innerHTML = g;
+  $(idSvg).innerHTML = g;
 
-  $("legend").innerHTML = seri.map(s =>
+  $(idLegend).innerHTML = seri.map(s =>
     '<span><i style="border-color:var(' + s[3] +
     ');border-top-style:' +
     (s[4] === ""
@@ -351,7 +350,49 @@ function gambarGrafik(hasil) {
         : "dotted") +
     '"></i>' + s[0] + '</span>'
   ).join("");
-};
+}
+
+// Mengatur grafik mana yang tampil, sesuai mode dan algoritma yang dipilih
+function tampilkanGrafik() {
+  if (!hasilTerakhir) return;
+
+  const mode = hasilTerakhir.mode;
+  const semua = hasilTerakhir.semua;
+  const pilihan = hasilTerakhir.pilihan;
+
+  const algo = $("algo").value;
+  const nama = pilihAlgoritma(algo).nama;
+  const seriAlgo = SERI.filter(s => s[1] === algo);
+
+  if (mode === "satu") {
+    $("blokA").hidden = false;
+    $("blokB").hidden = true;
+    $("blokC").hidden = true;
+
+    $("judulA").textContent = "Grafik " + nama + " (sesuai pilihan n)";
+    gambarGrafik("chart", "legend", pilihan, seriAlgo);
+    return;
+  }
+
+  // mode "semua": sembunyikan grafik A jika n yang dipilih sudah "Semua n"
+  const pilihSemuaN =
+    Object.keys(pilihan).length === Object.keys(semua).length;
+
+  $("blokA").hidden = pilihSemuaN;
+  $("blokB").hidden = false;
+  $("blokC").hidden = false;
+
+  if (!pilihSemuaN) {
+    $("judulA").textContent = "Grafik 1: " + nama + " (sesuai pilihan n)";
+    gambarGrafik("chart", "legend", pilihan, seriAlgo);
+  }
+
+  $("judulB").textContent = "Grafik 2: " + nama + " (semua n)";
+  gambarGrafik("chartB", "legendB", semua, seriAlgo);
+
+  $("judulC").textContent = "Grafik 3: Linear vs Binary, best / average / worst (semua n)";
+  gambarGrafik("chartC", "legendC", semua, SERI);
+}
 
 // Membuat tabel hasil benchmark (tetap menampilkan Linear dan Binary, semua kasus)
 function isiTabel(hasil) {
@@ -470,7 +511,7 @@ function perbaruiPilihan() {
   $("algoAktif").textContent = nama;
   $("kasusInfo").textContent =
     "Grafik menampilkan: " + nama + " – Best case, Average case, dan Worst case";
-  if (hasilTerakhir) gambarGrafik(hasilTerakhir);
+  tampilkanGrafik();
 }
 
 $("algo").onchange = perbaruiPilihan;

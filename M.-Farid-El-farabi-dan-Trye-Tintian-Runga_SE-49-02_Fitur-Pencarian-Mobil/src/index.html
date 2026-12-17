@@ -55,16 +55,38 @@
     <h2>3. Pengujian running time</h2>
     <p class="note">Waktu hanya mengukur proses pencarian (rata-rata dari banyak pengulangan), tidak termasuk pemuatan data atau tampilan. Waktu sorting untuk Binary Search dicatat terpisah.</p>
     <div class="row">
+      <label class="field">Tampilan grafik
+        <select id="mode">
+          <option value="satu">Sesuai algoritma di bagian 2</option>
+          <option value="semua">Tampilkan semua grafik</option>
+        </select>
+      </label>
       <button id="bench">Jalankan benchmark</button>
     </div>
-    <p class="note" style="margin:12px 0 0">Algoritma mengikuti pilihan di bagian 2: <b id="algoAktif"></b></p>
+    <p class="note" style="margin:12px 0 0">Algoritma mengikuti pilihan di bagian 2: <b id="algoAktif"></b>. Mode "semua grafik" akan mengukur semua n, jadi lebih lama.</p>
     <div class="hint" id="kasusInfo"></div>
     <p class="note" id="prog" style="margin:12px 0 0">Pilih algoritma di bagian 2, lalu jalankan benchmark. Ukuran data mengikuti pilihan di bagian 1.</p>
     <progress id="bar" value="0" max="7" hidden></progress>
 
     <div id="hasilBench">
-      <div class="chartbox"><svg id="chart" viewBox="0 0 760 340" role="img" aria-label="Grafik waktu pencarian"></svg></div>
-      <div id="legend"></div>
+      <div id="blokA">
+        <h3 id="judulA"></h3>
+        <div class="chartbox"><svg id="chart" viewBox="0 0 760 340" role="img" aria-label="Grafik sesuai pilihan n"></svg></div>
+        <div id="legend"></div>
+      </div>
+
+      <div id="blokB" hidden>
+        <h3 id="judulB"></h3>
+        <div class="chartbox"><svg id="chartB" viewBox="0 0 760 340" role="img" aria-label="Grafik semua n"></svg></div>
+        <div id="legendB"></div>
+      </div>
+
+      <div id="blokC" hidden>
+        <h3 id="judulC"></h3>
+        <div class="chartbox"><svg id="chartC" viewBox="0 0 760 340" role="img" aria-label="Grafik gabungan Linear dan Binary"></svg></div>
+        <div id="legendC"></div>
+      </div>
+
       <div class="tblbox" id="tbl"></div>
     </div>
   </section>
