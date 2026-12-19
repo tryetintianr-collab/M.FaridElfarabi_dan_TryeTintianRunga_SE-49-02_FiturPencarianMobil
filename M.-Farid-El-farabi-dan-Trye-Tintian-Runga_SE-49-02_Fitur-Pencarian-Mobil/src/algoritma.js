@@ -1,12 +1,12 @@
-// ---------- 1. Merge Sort (rekursif) ----------
+
 function mergeSort(data) {
-  if (data.length <= 1) return data;          // basis: 0 atau 1 data sudah urut
+  if (data.length <= 1) return data;          
   
   const tengah = Math.floor(data.length / 2);
-  const kiri = mergeSort(data.slice(0, tengah));   // urutkan separuh kiri
-  const kanan = mergeSort(data.slice(tengah));     // urutkan separuh kanan
+  const kiri = mergeSort(data.slice(0, tengah));   
+  const kanan = mergeSort(data.slice(tengah));     
   
-  return gabung(kiri, kanan);                      // gabungkan dua hasil
+  return gabung(kiri, kanan);                     
 }
 
 function gabung(kiri, kanan) {
@@ -35,16 +35,18 @@ function gabung(kiri, kanan) {
   return hasil;
 }
 
-// ---------- 2. Linear Search (ITERATIF) ----------
-function linearSearch(data, target){
-  let langkah = 0;
 
-  for (let i=0; i<data.length; i++){
+function linearSearch(data, target) {
+  let langkah = 0;
+  let i = 0;
+
+  while (i < data.length) {
     langkah++;
 
-    if (data[i].key === target){
-      return  [i, langkah];
+    if (data[i].key === target) {
+      return [i, langkah];
     }
+    i = i + 1;
   }
   return [-1, langkah];
 }
@@ -57,23 +59,24 @@ const LinearSearch = {
   }
 };
 
-// ---------- 3. Binary Search (REKURSIF) ----------
+
 function binarySearch(data, target, kiri, kanan, hitung) {
   if (kiri > kanan) {
-    return -1;                     // basis: area pencarian habis
+    return -1;                     
   }
 
   const tengah = Math.floor((kiri + kanan) / 2);
-  hitung[0]++;;                                // hitung 1 perbandingan
+  hitung[0]++;;                                
 
   if (data[tengah].key === target) {
-    return tengah;  // basis: ketemu
+    return tengah;  
   }
 
   if (target < data[tengah].key) {
-    return binarySearch(data, target, kiri, tengah - 1, hitung);   // cari di kiri
+    return binarySearch(data, target, kiri, tengah - 1, hitung);   
+  } else {
+    return binarySearch(data, target, tengah + 1, kanan, hitung);    
   }
-  return binarySearch(data, target, tengah + 1, kanan, hitung);    // cari di kanan
 }
 
 const BinarySearch = {
@@ -85,7 +88,6 @@ const BinarySearch = {
   },
 };
 
-// ---------- 4. Strategy Pattern ----------
 function pilihAlgoritma(nama) {
   if (nama == "binary"){
     return BinarySearch;
