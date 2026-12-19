@@ -361,12 +361,16 @@ function gambarGrafik(idSvg, idLegend, hasil, seri) {
     warna.push('<b style="color:var(--b)">Biru</b> = Binary Search');
   }
 
+  const banyakKasus = new Set(seri.map(s => s[2])).size > 1;
+
   $(idLegend).innerHTML +=
     '<p class="note" style="flex-basis:100%;width:100%">' +
-      'Keterangan: ' + warna.join(", ") + '.<br>' +
-      'Garis putus-putus (- - -) = Best case, ' +
-      'garis titik-titik (· · ·) = Average case, ' +
-      'garis penuh (───) = Worst case.' +
+      'Keterangan: ' + warna.join(", ") + '.' +
+      (banyakKasus
+        ? '<br>Garis putus-putus (- - -) = Best case, ' +
+          'garis titik-titik (· · ·) = Average case, ' +
+          'garis penuh (───) = Worst case.'
+        : '') +
     '</p>';
 }
 
@@ -386,6 +390,8 @@ function tampilkanGrafik() {
     $("blokA").hidden = false;
     $("blokB").hidden = true;
     $("blokC").hidden = true;
+    $("blokD").hidden = true;
+    $("blokE").hidden = true;
 
     $("judulA").textContent = "Grafik " + nama + " (sesuai pilihan n)";
     gambarGrafik("chart", "legend", pilihan, seriAlgo);
@@ -399,6 +405,8 @@ function tampilkanGrafik() {
   $("blokA").hidden = pilihSemuaN;
   $("blokB").hidden = false;
   $("blokC").hidden = false;
+  $("blokD").hidden = false;
+  $("blokE").hidden = false;
 
   if (!pilihSemuaN) {
     $("judulA").textContent = "Grafik 1: " + nama + " (sesuai pilihan n)";
@@ -408,8 +416,14 @@ function tampilkanGrafik() {
   $("judulB").textContent = "Grafik 2: " + nama + " (semua n)";
   gambarGrafik("chartB", "legendB", semua, seriAlgo);
 
-  $("judulC").textContent = "Grafik 3: Linear vs Binary, best / average / worst (semua n)";
-  gambarGrafik("chartC", "legendC", semua, SERI);
+  $("judulC").textContent = "Grafik 3: Worst case, Linear vs Binary (semua n)";
+  gambarGrafik("chartC", "legendC", semua, SERI.filter(s => s[2] === "worst"));
+
+  $("judulD").textContent = "Grafik 4: Best case, Linear vs Binary (semua n)";
+  gambarGrafik("chartD", "legendD", semua, SERI.filter(s => s[2] === "best"));
+
+  $("judulE").textContent = "Grafik 5: Average case, Linear vs Binary (semua n)";
+  gambarGrafik("chartE", "legendE", semua, SERI.filter(s => s[2] === "avg"));
 }
 
 // Membuat tabel hasil benchmark (tetap menampilkan Linear dan Binary, semua kasus)
